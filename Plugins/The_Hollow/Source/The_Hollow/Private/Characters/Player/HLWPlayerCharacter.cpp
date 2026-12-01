@@ -1,5 +1,5 @@
 #include "Characters/Player/HLWPlayerCharacter.h"
-
+#include "HLWInteractionComponent.h"
 #include "Access/HLWKeycardInventoryComponent.h"
 #include "UI/HLWAccessFeedbackComponent.h"
 #include "Camera/CameraComponent.h"
@@ -60,6 +60,11 @@ void AHLWPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 		Input->BindAction(CrouchAction, ETriggerEvent::Started, this, &ThisClass::HandleCrouchStarted);
 		Input->BindAction(CrouchAction, ETriggerEvent::Completed, this, &ThisClass::HandleCrouchCompleted);
 	}
+	// Bind interaction input for keyboard and controller
+	if (InteractAction)
+	{
+		Input->BindAction(InteractAction, ETriggerEvent::Started, this, &ThisClass::HandleInteract);
+	}
 }
 
 void AHLWPlayerCharacter::HandleMove(const FInputActionValue& Value)
@@ -117,4 +122,17 @@ void AHLWPlayerCharacter::ApplyMovementSpeeds()
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	Movement->MaxWalkSpeed = (bIsSprinting ? SprintSpeed : WalkSpeed) * SpeedMultiplier;
 	Movement->MaxWalkSpeedCrouched = CrouchSpeed * SpeedMultiplier;
+}
+
+void AHLWPlayerCharacter::HandleInteract()
+{
+	// Find the interaction component attached to the player
+	UHLWInteractionComponent* InteractionComponent =
+		FindComponentByClass<UHLWInteractionComponent>();
+
+	// Execute interaction if the component exists
+	if (IsValid(InteractionComponent))
+	{
+		InteractionComponent->TryInteract();
+	}
 }

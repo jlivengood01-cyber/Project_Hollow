@@ -56,6 +56,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "HLW|Input")
 	TObjectPtr<UInputAction> CrouchAction;
 
+	// Input action used to interact with objects
+	UPROPERTY(EditDefaultsOnly, Category = "HLW|Input")
+	TObjectPtr<UInputAction> InteractAction;
+
 	// Adjust in the Blueprint
 	UPROPERTY(EditDefaultsOnly, Category = "HLW|Movement", meta = (ClampMin = "0"))
 	float WalkSpeed = 250.f;
@@ -83,6 +87,8 @@ private:
 	void HandleSprintCompleted();
 	void HandleCrouchStarted();
 	void HandleCrouchCompleted();
+	// Handles interaction input from keyboard or controller
+	void HandleInteract();
 
 	bool bIsSprinting = false;
 
