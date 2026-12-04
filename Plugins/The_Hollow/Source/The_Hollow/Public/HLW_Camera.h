@@ -5,14 +5,14 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Perception/AIPerceptionTypes.h"
-#include "HLW_Security_System_Manager.h"
+#include "HLW_Security_Node_Component.h"
 #include "HLW_Camera.generated.h"
 
 class UStaticMeshComponent;
 class UAIPerceptionComponent;
 class UAISenseConfig_Sight;
 class UPrimaryDataAsset;
-class ASecurityManager;
+class UHLW_Security_Node_Component;
 
 UCLASS()
 class THE_HOLLOW_API AHLW_Camera : public AActor
@@ -32,6 +32,9 @@ protected:
 	TObjectPtr<USceneComponent> RootComp;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<USceneComponent> CameraPivot;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> CameraMesh;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
@@ -40,17 +43,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UAISenseConfig_Sight> SightConfig;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Security")
+	TObjectPtr<UHLW_Security_Node_Component> SecurityNode;
+
 	// Designer Settings
-	//Each zone is a separate PrimaryDataAsset, 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Security")
-	TObjectPtr<UPrimaryDataAsset> AssignedZone;
-
-	// Optional manual reference; if left null, BeginPlay finds ASecurityManager automatically
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Security")
-	TObjectPtr<AHLW_Security_System_Manager> SecurityManagerRef;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<USceneComponent> CameraPivot;
 
 	// Total angle in degrees from center (e.g., 45 means -45 to +45)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera|Panning", meta = (ClampMin = "0.0", ClampMax = "180.0"))
@@ -106,5 +102,4 @@ public:
 
 	//Alters the sight cone to align with camera pivot point
 	virtual void GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRotation) const override;
-
 };

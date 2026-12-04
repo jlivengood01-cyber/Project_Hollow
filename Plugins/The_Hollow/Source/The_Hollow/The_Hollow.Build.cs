@@ -1,5 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+using System.IO;
 using UnrealBuildTool;
 
 public class The_Hollow : ModuleRules
@@ -9,10 +10,10 @@ public class The_Hollow : ModuleRules
 		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
 		
 		PublicIncludePaths.AddRange(
-			new string[] {
-				// ... add public include paths required here ...
-			}
-			);
+            new string[] {
+                Path.Combine(ModuleDirectory, "Public/AI")
+            }
+            );
 				
 		
 		PrivateIncludePaths.AddRange(
@@ -23,14 +24,15 @@ public class The_Hollow : ModuleRules
 			
 		
 		PublicDependencyModuleNames.AddRange(
-			new string[]
-			{
-				"Core",
+            new string[]
+            {
+                "Core",
                 "EnhancedInput",
-				"AIModule",
-				// ... add other public dependencies that you statically link with here ...
-			}
-			);
+                "AIModule",
+                "GameplayTasks",
+                "NavigationSystem",
+            }
+            );
 			
 		
 		PrivateDependencyModuleNames.AddRange(

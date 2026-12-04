@@ -14,11 +14,15 @@ AHLW_Camera::AHLW_Camera()
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
-	RootComp = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	RootComp = CreateDefaultSubobject<USceneComponent>(TEXT("RootComp"));
 	SetRootComponent(RootComp);
 
+	CameraPivot = CreateDefaultSubobject<USceneComponent>(TEXT("CameraPivot"));
+	CameraPivot->SetupAttachment(RootComp);
+
 	CameraMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CameraMesh"));
-	CameraMesh->SetupAttachment(RootComp);
+	CameraMesh->SetupAttachment(CameraPivot);
+
 
 	// Set up AI Sight Perception
 	AIPerceptionComp = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("AIPerceptionComp"));
@@ -37,6 +41,9 @@ AHLW_Camera::AHLW_Camera()
 	AIPerceptionComp->ConfigureSense(*SightConfig);
 	AIPerceptionComp->SetDominantSense(SightConfig->GetSenseImplementation());
 
+	//Add the Security Component
+	SecurityNode = CreateDefaultSubobject<UHLW_Security_Node_Component>(TEXT("SecurityNode"));
+
 }
 
 // Called when the game starts or when spawned
@@ -45,7 +52,7 @@ void AHLW_Camera::BeginPlay()
 	Super::BeginPlay();
 
 	//If camera has pivot point (can pan)m grab the initial rotation.
-	if (CameraPivot)
+	if (bEnablePanning && CameraMesh)
 	{
 		InitialPivotRotation = CameraPivot->GetRelativeRotation();
 	}
@@ -56,23 +63,16 @@ void AHLW_Camera::BeginPlay()
 		AIPerceptionComp->OnTargetPerceptionUpdated.AddDynamic(this, &AHLW_Camera::HandleTargetPerceptionUpdated);
 	}
 
-	// Grab SecurityManager from level if not manually assigned in Details panel
-	if (!SecurityManagerRef)
+	if (SecurityNode)
 	{
-		SecurityManagerRef = Cast<AHLW_Security_System_Manager>(
-			UGameplayStatics::GetActorOfClass(GetWorld(), AHLW_Security_System_Manager::StaticClass())
-		);
-	}
-
-	if (SecurityManagerRef)
-	{
-		SecurityManagerRef->OnSecuritySystemStateChanged.AddDynamic(
+		SecurityNode->OnSystemPowerChanged.AddDynamic(
 			this, &AHLW_Camera::HandleSecuritySystemStateChanged
 		);
 
 		// Sync initial state in case the system starts disabled
-		HandleSecuritySystemStateChanged(SecurityManagerRef->IsSecuritySystemActive());
+		HandleSecuritySystemStateChanged(SecurityNode->IsSystemActive());
 	}
+
 }
 
 void AHLW_Camera::HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
@@ -116,7 +116,7 @@ void AHLW_Camera::HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimu
 
 void AHLW_Camera::ConfirmAndReportPlayer()
 {
-	if (!SecurityManagerRef || !TrackedPlayer || !AIPerceptionComp)
+	if (!SecurityNode || !TrackedPlayer || !AIPerceptionComp)
 	{
 		return;
 	}
@@ -127,13 +127,10 @@ void AHLW_Camera::ConfirmAndReportPlayer()
 
 	if (CurrentlyPerceivedActors.Contains(TrackedPlayer))
 	{
-		SecurityManagerRef->ReportPlayerSpotted(
-			TrackedPlayer->GetActorLocation(),
-			AssignedZone,
-			this
-		);
+		SecurityNode->ReportPlayerSpotted(TrackedPlayer->GetActorLocation());
 	}
 }
+
 
 // Called every frame
 void AHLW_Camera::Tick(float DeltaTime)
